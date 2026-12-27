@@ -17,13 +17,29 @@ public class JobApplication {
 	{
 		return company;
 	}
+	
+	public void setCompany(String company) 
+	{
+		this.company = company;
+	}
 	public String getRole()
 	{
 		return role;
 	}
+	public void setRole(String role) 
+	{
+		this.role = role;
+	}
+
 	public String getStatus()
 	{
 		return status;
 	}
+
+	public void setStatus(String status) 
+	{
+		this.status = status;
+	}
+
 	
 }
