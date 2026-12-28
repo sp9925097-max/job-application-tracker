@@ -1,41 +1,56 @@
 package com.jobtracker.job_tracker;
 
-import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class ApplicationController {
 	
-	private List<JobApplication> applications = new ArrayList<>();
+	private final JobApplicationRepository repository;
 	
-	public ApplicationController()
+	public ApplicationController(JobApplicationRepository repository)
 	{
-		applications.add(
-				new JobApplication("Google", "Java Developer", "Applied"));
-		
-		applications.add(
-				new JobApplication("Amazon", "Backend Developer", "Interview"));
-		
-		applications.add(
-				new JobApplication("Infosys", "Software Engineer", "Selected"));
+		this.repository = repository;
 	}
 	
 	@GetMapping("/applications")
 	public List<JobApplication> getApplications()
 	{
-		return applications;
+		return repository.findAll();
 	}
 	
 	@PostMapping("/applications")
-	public String addApplication(@RequestBody JobApplication application)
+	public JobApplication addApplication(@RequestBody JobApplication application)
 	{
-		applications.add(application);
+		return repository.save(application);
+	}
+	
+	@PutMapping("/applications/{id}")
+	public JobApplication updateApplication(
+			@PathVariable Long id,
+			@RequestBody JobApplication updateApplication)
+	{
+		JobApplication existingApplication = repository.findById(id).orElseThrow(() -> new RuntimeException("Application not found"));
 		
-		return "Job Application Added Successfully!";
+		existingApplication.setCompany(updateApplication.getCompany());
+		existingApplication.setRole(updateApplication.getRole());
+		existingApplication.setStatus(updateApplication.getStatus());
+		
+		return repository.save(existingApplication);
+	}
+	
+	@DeleteMapping("applications/{id}")
+	public String deleteApplication(@PathVariable Long id)
+	{
+		repository.deleteById(id);
+		
+		return "Job Application Deleted Successfully";
 	}
 }
