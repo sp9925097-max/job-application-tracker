@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import jakarta.validation.Valid;
+
 @RestController
 public class ApplicationController {
 	
@@ -29,7 +31,7 @@ public class ApplicationController {
 	}
 	
 	@PostMapping("/applications")
-	public JobApplication addApplication(@RequestBody JobApplication application)
+	public JobApplication addApplication(@Valid @RequestBody JobApplication application)
 	{
 		return repository.save(application);
 	}
@@ -37,7 +39,7 @@ public class ApplicationController {
 	@PutMapping("/applications/{id}")
 	public JobApplication updateApplication(
 			@PathVariable Long id,
-			@RequestBody JobApplication updateApplication)
+			@Valid @RequestBody JobApplication updateApplication)
 	{
 		JobApplication existingApplication = repository.findById(id).orElseThrow(() -> new RuntimeException("Application not found"));
 		

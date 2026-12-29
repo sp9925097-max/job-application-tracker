@@ -4,7 +4,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 @Entity
 public class JobApplication
 {
@@ -13,10 +14,15 @@ public class JobApplication
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	
+	@NotBlank(message = "Company name is required")
+	@Size(min = 2, max = 50, message = "Company name must be between 2 and 50 characters")
 	private String company;
 	
+	@NotBlank(message = "Job role is required")
+	@Size(min = 2, max = 50, message = "Job role must be between 2 and 50 characters")
 	private String role;
 	
+	@NotBlank(message = "Application status is required")
 	private String status;
 	
 	public JobApplication(String company, String role, String status)
