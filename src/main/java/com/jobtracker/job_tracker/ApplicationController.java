@@ -61,4 +61,15 @@ public class ApplicationController {
 		
 		return "Job Application Deleted Successfully";
 	}
+	
+	@GetMapping("/applications/{id}")
+	public JobApplication getApplicationById(@PathVariable Long id)
+	{
+		
+		return repository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND,
+						"Application not found with ID: " + id
+						));
+	}
 }
