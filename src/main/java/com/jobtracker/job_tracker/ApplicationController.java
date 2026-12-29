@@ -80,4 +80,11 @@ public class ApplicationController {
 	{
 		return repository.findByStatusIgnoreCase(status);
 	}
+	
+	@GetMapping("/applications/search/company")
+	public List<JobApplication> searchByCompany(
+			@RequestParam String company)
+	{
+		return repository.findByCompanyContainingIgnoreCase(company);
+	}
 }
