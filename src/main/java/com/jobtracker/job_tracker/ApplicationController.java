@@ -1,10 +1,12 @@
 package com.jobtracker.job_tracker;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -86,5 +88,19 @@ public class ApplicationController {
 			@RequestParam String company)
 	{
 		return repository.findByCompanyContainingIgnoreCase(company);
+	}
+	
+	@PatchMapping("/applications/{id}/status")
+	public JobApplication updateApplicationStatus(
+			@PathVariable Long id,
+			@RequestBody Map<String, String> request)
+	{
+		JobApplication application = repository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND,
+						"Application not found with ID: " + id));
+		
+		application.setStatus(request.get("status"));
+		return repository.save(application);
 	}
 }
