@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -71,5 +72,12 @@ public class ApplicationController {
 						HttpStatus.NOT_FOUND,
 						"Application not found with ID: " + id
 						));
+	}
+	
+	@GetMapping("/applications/search")
+	public List<JobApplication> searchByStatus(
+			@RequestParam String status)
+	{
+		return repository.findByStatusIgnoreCase(status);
 	}
 }
