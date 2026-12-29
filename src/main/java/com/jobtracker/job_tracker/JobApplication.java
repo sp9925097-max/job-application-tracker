@@ -1,5 +1,8 @@
 package com.jobtracker.job_tracker;
 
+import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -9,7 +12,6 @@ import jakarta.validation.constraints.Size;
 @Entity
 public class JobApplication
 {
-	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -25,15 +27,25 @@ public class JobApplication
 	@NotBlank(message = "Application status is required")
 	private String status;
 	
+	@Column(updatable = false)
+	private LocalDateTime createdAt;
+	
+	public JobApplication()
+	{
+		this.createdAt = LocalDateTime.now();
+	}
 	public JobApplication(String company, String role, String status)
 	{
 		this.company = company;
 		this.role = role;
 		this.status = status;
+		this.createdAt = LocalDateTime.now();
 	}
-	public JobApplication()
-	{
-		
+	public LocalDateTime getCreatedAt() {
+		return createdAt;
+	}
+	public void setCreatedAt(LocalDateTime createdAt) {
+		this.createdAt = createdAt;
 	}
 	public Long getId() {
 		return id;
@@ -62,7 +74,4 @@ public class JobApplication
 	public void setStatus(String status) {
 		this.status = status;
 	}
-
-	
-	
 }
