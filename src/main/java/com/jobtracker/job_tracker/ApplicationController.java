@@ -103,4 +103,9 @@ public class ApplicationController {
 		application.setStatus(request.get("status"));
 		return repository.save(application);
 	}
+	@GetMapping("/applications/sort-by-date")
+	public List<JobApplication> getApplicationsSortedByDate()
+	{
+		return repository.findAllByOrderByCreatedAtDesc();
+	}
 }
