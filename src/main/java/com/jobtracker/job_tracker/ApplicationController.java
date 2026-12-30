@@ -222,4 +222,26 @@ public class ApplicationController {
 				application.getStatus(),
 				application.getCreatedAt());
 	}
+	@GetMapping("/applications/dto")
+	public List<JobApplicationResponse> getAllApplicationsUsingDTO() {
+
+	    List<JobApplication> applications = repository.findAll();
+
+	    List<JobApplicationResponse> responses = new ArrayList<>();
+
+	    for (JobApplication application : applications) {
+
+	        JobApplicationResponse response = new JobApplicationResponse(
+	                application.getId(),
+	                application.getCompany(),
+	                application.getRole(),
+	                application.getStatus(),
+	                application.getCreatedAt()
+	        );
+
+	        responses.add(response);
+	    }
+
+	    return responses;
+	}
 }
