@@ -1,5 +1,6 @@
 package com.jobtracker.job_tracker;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -17,6 +18,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+
+import com.jobtracker.job_tracker.dto.JobApplicationRequest;
+import com.jobtracker.job_tracker.dto.JobApplicationResponse;
 
 import jakarta.validation.Valid;
 
@@ -137,5 +141,46 @@ public class ApplicationController {
 		Pageable pageable = PageRequest.of(page, size);
 		
 		return repository.findAllSortedByCreatedAt(pageable);
+	}
+	
+	@GetMapping("/applications/response")
+	public List<JobApplicationResponse> getApplicationsResponse()
+	{
+		List<JobApplication> applications = repository.findAll();
+		
+		List<JobApplicationResponse> responses = new ArrayList<>();
+		
+		for(JobApplication application : applications)
+		{
+			JobApplicationResponse response = new JobApplicationResponse(
+					application.getId(),
+					application.getCompany(),
+					application.getRole(),
+					application.getStatus(),
+					application.getCreatedAt());
+			responses.add(response);
+		}
+		return responses;
+	}
+	
+	@PostMapping("/applications/dto")
+	public JobApplicationResponse createApplicationUsingDTO(
+			@Valid @RequestBody JobApplicationRequest request)
+	{
+		JobApplication application = new JobApplication();
+		
+		application.setCompany(request.getCompany());
+		application.setRole(request.getRole());
+		application.setStatus(request.getStatus());
+		
+		JobApplication savedApplication = repository.save(application);
+		
+		return new JobApplicationResponse(
+				savedApplication.getId(),
+				savedApplication.getCompany(),
+				savedApplication.getRole(),
+				savedApplication.getStatus(),
+				savedApplication.getCreatedAt()
+				);
 	}
 }
