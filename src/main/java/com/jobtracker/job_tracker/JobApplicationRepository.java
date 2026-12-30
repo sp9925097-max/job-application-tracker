@@ -18,4 +18,8 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
 	@Query("SELECT j FROM JobApplication j ORDER BY CASE WHEN j.createdAt IS NULL THEN 1 ELSE 0 END, j.createdAt DESC")
 	List<JobApplication> findAllByOrderByCreatedAtDesc();
 	Page<JobApplication> findByStatusIgnoreCase(String status, Pageable pageable);
+	
+	@Query("SELECT j FROM JobApplication j ORDER BY CASE WHEN j.createdAt IS NULL THEN 1 ELSE 0 END, j.createdAt DESC")
+	Page<JobApplication> findAllSortedByCreatedAt(Pageable pageable);
+	
 }

@@ -129,4 +129,13 @@ public class ApplicationController {
 		
 		return repository.findByStatusIgnoreCase(status, pageable);
 	}
+	@GetMapping("/applications/page/sorted")
+	public Page<JobApplication> getSortedApplicationsWithPagination(
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "5") int size)
+	{
+		Pageable pageable = PageRequest.of(page, size);
+		
+		return repository.findAllSortedByCreatedAt(pageable);
+	}
 }
