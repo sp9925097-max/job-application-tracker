@@ -119,4 +119,14 @@ public class ApplicationController {
 		Pageable pageable = PageRequest.of(page, size);
 		return repository.findAll(pageable);
 	}
+	
+	@GetMapping(value = "/applications/search", params = {"status", "page", "size"})
+	public Page<JobApplication> searchApplicationsWithPagination(
+			@RequestParam String status,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "5") int size){
+		Pageable pageable = PageRequest.of(page, size);
+		
+		return repository.findByStatusIgnoreCase(status, pageable);
+	}
 }
