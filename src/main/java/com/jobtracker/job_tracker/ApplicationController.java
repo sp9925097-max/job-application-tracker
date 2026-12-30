@@ -207,4 +207,19 @@ public class ApplicationController {
 				updateApplication.getCreatedAt()
 				);
 	}
+	@GetMapping("/applications/dto/{id}")
+	public JobApplicationResponse getApplicationUsingDTO(
+			@PathVariable Long id) {
+		
+		JobApplication application = repository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND, "Application not found"));
+		
+		return new JobApplicationResponse(
+				application.getId(),
+				application.getCompany(),
+				application.getRole(),
+				application.getStatus(),
+				application.getCreatedAt());
+	}
 }
