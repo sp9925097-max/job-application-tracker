@@ -183,4 +183,28 @@ public class ApplicationController {
 				savedApplication.getCreatedAt()
 				);
 	}
+	
+	@PutMapping("/applications/dto/{id}")
+	public JobApplicationResponse updateApplicationUsingDTO(
+			@PathVariable Long id,
+			@Valid @RequestBody JobApplicationRequest request)
+	{
+		JobApplication application = repository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND, "Application not found"));
+		
+		application.setCompany(request.getCompany());
+		application.setRole(request.getRole());
+		application.setStatus(request.getStatus());
+		
+		JobApplication updateApplication = repository.save(application);
+		
+		return new JobApplicationResponse(
+				updateApplication.getId(),
+				updateApplication.getCompany(),
+				updateApplication.getRole(),
+				updateApplication.getStatus(),
+				updateApplication.getCreatedAt()
+				);
+	}
 }
