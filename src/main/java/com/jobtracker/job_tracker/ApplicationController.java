@@ -22,6 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.jobtracker.job_tracker.dto.JobApplicationRequest;
 import com.jobtracker.job_tracker.dto.JobApplicationResponse;
+import com.jobtracker.job_tracker.service.ApplicationService;
 
 import jakarta.validation.Valid;
 
@@ -29,22 +30,25 @@ import jakarta.validation.Valid;
 public class ApplicationController {
 	
 	private final JobApplicationRepository repository;
+	private final ApplicationService applicationService;
 	
-	public ApplicationController(JobApplicationRepository repository)
+	public ApplicationController(JobApplicationRepository repository,
+			ApplicationService applicationService)
 	{
 		this.repository = repository;
+		this.applicationService = applicationService;
 	}
 	
 	@GetMapping("/applications")
 	public List<JobApplication> getApplications()
 	{
-		return repository.findAll();
+		return applicationService.getAllapplications();
 	}
 	
 	@PostMapping("/applications")
 	public JobApplication addApplication(@Valid @RequestBody JobApplication application)
 	{
-		return repository.save(application);
+		return applicationService.addApplication(application);
 	}
 	
 	@PutMapping("/applications/{id}")
@@ -52,23 +56,13 @@ public class ApplicationController {
 			@PathVariable Long id,
 			@Valid @RequestBody JobApplication updateApplication)
 	{
-		JobApplication existingApplication = repository.findById(id).orElseThrow(() -> new RuntimeException("Application not found"));
-		
-		existingApplication.setCompany(updateApplication.getCompany());
-		existingApplication.setRole(updateApplication.getRole());
-		existingApplication.setStatus(updateApplication.getStatus());
-		
-		return repository.save(existingApplication);
+		return applicationService.updateApplication(id, updateApplication);
 	}
 	
 	@DeleteMapping("applications/{id}")
 	public String deleteApplication(@PathVariable Long id)
 	{
-		if(!repository.existsById(id))
-		{
-			throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Application not found with ID: " + id);
-		}
-		repository.deleteById(id);
+		applicationService.deleteApplication(id);
 		
 		return "Job Application Deleted Successfully";
 	}
@@ -299,5 +293,11 @@ public class ApplicationController {
 				application.getCreatedAt()
 				)
 		);
+	}
+	
+	@GetMapping("/service-test")
+	public String testService()
+	{
+		return applicationService.testService();
 	}
 }
