@@ -62,4 +62,14 @@ public class ApplicationService {
 				.orElseThrow(() -> new ResponseStatusException(
 						HttpStatus.NOT_FOUND, "Application not found"));
 	}
+	
+	public JobApplication updateApplicationStatus(Long id, String status)
+	{
+		JobApplication application = repository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND, "Application not found"));
+		
+		application.setStatus(status);
+		return repository.save(application);
+	}
 }

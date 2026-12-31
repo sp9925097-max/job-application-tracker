@@ -93,13 +93,8 @@ public class ApplicationController {
 			@PathVariable Long id,
 			@RequestBody Map<String, String> request)
 	{
-		JobApplication application = repository.findById(id)
-				.orElseThrow(() -> new ResponseStatusException(
-						HttpStatus.NOT_FOUND,
-						"Application not found with ID: " + id));
-		
-		application.setStatus(request.get("status"));
-		return repository.save(application);
+		String status = request.get("status");
+		return applicationService.updateApplicationStatus(id, status);
 	}
 	@GetMapping("/applications/sort-by-date")
 	public List<JobApplication> getApplicationsSortedByDate()
