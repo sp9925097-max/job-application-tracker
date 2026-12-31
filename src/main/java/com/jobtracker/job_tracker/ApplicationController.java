@@ -71,11 +71,7 @@ public class ApplicationController {
 	public JobApplication getApplicationById(@PathVariable Long id)
 	{
 		
-		return repository.findById(id)
-				.orElseThrow(() -> new ResponseStatusException(
-						HttpStatus.NOT_FOUND,
-						"Application not found with ID: " + id
-						));
+		return applicationService.getApplicationById(id);
 	}
 	
 	@GetMapping("/applications/search")

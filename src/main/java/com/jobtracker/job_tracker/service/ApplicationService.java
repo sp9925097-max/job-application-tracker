@@ -55,4 +55,11 @@ public class ApplicationService {
 						HttpStatus.NOT_FOUND, "Applications not found"));
 		repository.delete(application);
 	}
+	
+	public JobApplication getApplicationById(Long id)
+	{
+		return repository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND, "Application not found"));
+	}
 }
