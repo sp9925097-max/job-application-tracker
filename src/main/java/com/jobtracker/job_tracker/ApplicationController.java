@@ -279,4 +279,25 @@ public class ApplicationController {
 	            )
 	    );
 	}
+	
+	@GetMapping("/applications/dto/page/sorted")
+	public Page<JobApplicationResponse> getSortedApplicationsUsingDTO(
+			@RequestParam(defaultValue = "0") int page,
+			 @RequestParam(defaultValue = "5") int size) {
+		
+		Pageable pageable = PageRequest.of(page, size);
+		
+		Page<JobApplication> applications = 
+				repository.findAllSortedByCreatedAt(pageable);
+		
+		return applications.map(application ->
+		new JobApplicationResponse(
+				application.getId(),
+				application.getCompany(),
+				application.getRole(),
+				application.getStatus(),
+				application.getCreatedAt()
+				)
+		);
+	}
 }
