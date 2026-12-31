@@ -72,4 +72,9 @@ public class ApplicationService {
 		application.setStatus(status);
 		return repository.save(application);
 	}
+	
+	public List<JobApplication> searchByStatus(String status)
+	{
+		return repository.findByStatusIgnoreCase(status);
+	}
 }

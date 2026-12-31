@@ -78,7 +78,7 @@ public class ApplicationController {
 	public List<JobApplication> searchByStatus(
 			@RequestParam String status)
 	{
-		return repository.findByStatusIgnoreCase(status);
+		return applicationService.searchByStatus(status);
 	}
 	
 	@GetMapping("/applications/search/company")
