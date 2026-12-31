@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -244,4 +245,16 @@ public class ApplicationController {
 
 	    return responses;
 	}
+	
+	@DeleteMapping("/applications/dto/{id}")
+	public ResponseEntity<String> deleteApplicationUsingDTO(
+			@PathVariable Long id){
+		JobApplication application = repository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND, "Application not found"));
+		repository.delete(application);
+		
+		return ResponseEntity.ok(
+				"Job application deleted successfully. ID: " + id);
+							}
 }
