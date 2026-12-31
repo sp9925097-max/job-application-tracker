@@ -85,7 +85,7 @@ public class ApplicationController {
 	public List<JobApplication> searchByCompany(
 			@RequestParam String company)
 	{
-		return repository.findByCompanyContainingIgnoreCase(company);
+		return applicationService.searchByCompany(company);
 	}
 	
 	@PatchMapping("/applications/{id}/status")

@@ -77,4 +77,9 @@ public class ApplicationService {
 	{
 		return repository.findByStatusIgnoreCase(status);
 	}
+	
+	public List<JobApplication> searchByCompany(String company)
+	{
+		return repository.findByCompanyContainingIgnoreCase(company);
+	}
 }
