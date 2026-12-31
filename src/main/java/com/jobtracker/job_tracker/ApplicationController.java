@@ -291,4 +291,10 @@ public class ApplicationController {
 	{
 		return applicationService.testService();
 	}
+	
+	@GetMapping("/dashboard/stats")
+	public Map<String, Long> getDashboardStats() {
+
+	    return applicationService.getDashboardStats();
+	}
 }

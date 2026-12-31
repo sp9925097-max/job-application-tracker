@@ -1,6 +1,8 @@
 package com.jobtracker.job_tracker.service;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -81,5 +83,18 @@ public class ApplicationService {
 	public List<JobApplication> searchByCompany(String company)
 	{
 		return repository.findByCompanyContainingIgnoreCase(company);
+	}
+	
+	public Map<String, Long> getDashboardStats()
+	{
+		Map<String, Long> stats = new LinkedHashMap<>();
+		
+		stats.put("totalApplications", repository.count());
+		stats.put("applied", repository.countByStatusIgnoreCase("Applied"));
+		stats.put("interview", repository.countByStatusIgnoreCase("Interview"));
+		stats.put("selected", repository.countByStatusIgnoreCase("Selected"));
+		stats.put("rejected", repository.countByStatusIgnoreCase("Rejected"));
+		
+		return stats;
 	}
 }
