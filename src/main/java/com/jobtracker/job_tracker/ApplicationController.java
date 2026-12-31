@@ -106,8 +106,8 @@ public class ApplicationController {
 	public Page<JobApplication> getApplicationsWithPagination(
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "5") int size){
-		Pageable pageable = PageRequest.of(page, size);
-		return repository.findAll(pageable);
+		
+		return applicationService.getApplicationsWithPagination(page, size);
 	}
 	
 	@GetMapping(value = "/applications/search", params = {"status", "page", "size"})
@@ -115,9 +115,7 @@ public class ApplicationController {
 			@RequestParam String status,
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "5") int size){
-		Pageable pageable = PageRequest.of(page, size);
-		
-		return repository.findByStatusIgnoreCase(status, pageable);
+		return applicationService.searchApplicationsWithPagination(status, page, size);
 	}
 	@GetMapping("/applications/page/sorted")
 	public Page<JobApplication> getSortedApplicationsWithPagination(

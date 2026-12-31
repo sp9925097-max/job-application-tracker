@@ -4,6 +4,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -96,5 +99,19 @@ public class ApplicationService {
 		stats.put("rejected", repository.countByStatusIgnoreCase("Rejected"));
 		
 		return stats;
+	}
+	
+	public Page<JobApplication> getApplicationsWithPagination(int page, int size)
+	{
+		Pageable pageable = PageRequest.of(page, size);
+		
+		return repository.findAll(pageable);
+	}
+	
+	public Page<JobApplication> searchApplicationsWithPagination(
+			String status, int page, int size)
+	{
+		Pageable pageable = PageRequest.of(page, size);
+		return repository.findByStatusIgnoreCase(status, pageable);
 	}
 }
