@@ -256,5 +256,27 @@ public class ApplicationController {
 		
 		return ResponseEntity.ok(
 				"Job application deleted successfully. ID: " + id);
-							}
+	}
+	
+	@GetMapping("/applications/dto/search")
+	public Page<JobApplicationResponse> searchApplicationsUsingDTO(
+	        @RequestParam String status,
+	        @RequestParam(defaultValue = "0") int page,
+	        @RequestParam(defaultValue = "5") int size) {
+
+	    Pageable pageable = PageRequest.of(page, size);
+
+	    Page<JobApplication> applications =
+	            repository.findByStatusIgnoreCase(status, pageable);
+
+	    return applications.map(application ->
+	            new JobApplicationResponse(
+	                    application.getId(),
+	                    application.getCompany(),
+	                    application.getRole(),
+	                    application.getStatus(),
+	                    application.getCreatedAt()
+	            )
+	    );
+	}
 }
