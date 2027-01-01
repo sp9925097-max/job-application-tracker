@@ -1,5 +1,6 @@
 package com.jobtracker.job_tracker.service;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.jobtracker.job_tracker.JobApplication;
 import com.jobtracker.job_tracker.JobApplicationRepository;
+import com.jobtracker.job_tracker.dto.JobApplicationResponse;
 
 @Service
 public class ApplicationService {
@@ -119,5 +121,25 @@ public class ApplicationService {
 	{
 		Pageable pageable = PageRequest.of(page, size);
 		return repository.findAllSortedByCreatedAt(pageable);
+	}
+	public List<JobApplicationResponse> getAllApplicationsResponse()
+	{
+		List<JobApplication> applications = repository.findAll();
+		
+		List<JobApplicationResponse> response = new ArrayList<>();
+		
+		for(JobApplication application : applications)
+		{
+			JobApplicationResponse dto = new JobApplicationResponse(
+					application.getId(),
+					application.getCompany(),
+					application.getRole(),
+					application.getStatus(),
+					application.getCreatedAt()
+					);
+			
+			response.add(dto);
+		}
+		return response;
 	}
 }
