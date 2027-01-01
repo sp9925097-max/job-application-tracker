@@ -114,4 +114,10 @@ public class ApplicationService {
 		Pageable pageable = PageRequest.of(page, size);
 		return repository.findByStatusIgnoreCase(status, pageable);
 	}
+	
+	public Page<JobApplication> getSortedApplicationsWithPagination(int page, int size)
+	{
+		Pageable pageable = PageRequest.of(page, size);
+		return repository.findAllSortedByCreatedAt(pageable);
+	}
 }

@@ -122,9 +122,7 @@ public class ApplicationController {
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "5") int size)
 	{
-		Pageable pageable = PageRequest.of(page, size);
-		
-		return repository.findAllSortedByCreatedAt(pageable);
+		return applicationService.getSortedApplicationsWithPagination(page, size);
 	}
 	
 	@GetMapping("/applications/response")
