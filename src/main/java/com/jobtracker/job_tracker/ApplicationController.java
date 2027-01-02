@@ -1,14 +1,9 @@
 package com.jobtracker.job_tracker;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -18,7 +13,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.jobtracker.job_tracker.dto.JobApplicationRequest;
 import com.jobtracker.job_tracker.dto.JobApplicationResponse;
@@ -29,13 +23,13 @@ import jakarta.validation.Valid;
 @RestController
 public class ApplicationController {
 	
-	private final JobApplicationRepository repository;
+	
 	private final ApplicationService applicationService;
 	
 	public ApplicationController(JobApplicationRepository repository,
 			ApplicationService applicationService)
 	{
-		this.repository = repository;
+		
 		this.applicationService = applicationService;
 	}
 	
@@ -59,7 +53,7 @@ public class ApplicationController {
 		return applicationService.updateApplication(id, updateApplication);
 	}
 	
-	@DeleteMapping("applications/{id}")
+	@DeleteMapping("/applications/{id}")
 	public String deleteApplication(@PathVariable Long id)
 	{
 		applicationService.deleteApplication(id);
@@ -99,7 +93,7 @@ public class ApplicationController {
 	@GetMapping("/applications/sort-by-date")
 	public List<JobApplication> getApplicationsSortedByDate()
 	{
-		return repository.findAllByOrderByCreatedAtDesc();
+		return applicationService.getApplicationsSortedByDate();
 	}
 	
 	@GetMapping("/applications/page")
@@ -135,21 +129,7 @@ public class ApplicationController {
 	public JobApplicationResponse createApplicationUsingDTO(
 			@Valid @RequestBody JobApplicationRequest request)
 	{
-		JobApplication application = new JobApplication();
-		
-		application.setCompany(request.getCompany());
-		application.setRole(request.getRole());
-		application.setStatus(request.getStatus());
-		
-		JobApplication savedApplication = repository.save(application);
-		
-		return new JobApplicationResponse(
-				savedApplication.getId(),
-				savedApplication.getCompany(),
-				savedApplication.getRole(),
-				savedApplication.getStatus(),
-				savedApplication.getCreatedAt()
-				);
+		return applicationService.addApplicationUsingDTO(request);
 	}
 	
 	@PutMapping("/applications/dto/{id}")
@@ -157,94 +137,32 @@ public class ApplicationController {
 			@PathVariable Long id,
 			@Valid @RequestBody JobApplicationRequest request)
 	{
-		JobApplication application = repository.findById(id)
-				.orElseThrow(() -> new ResponseStatusException(
-						HttpStatus.NOT_FOUND, "Application not found"));
-		
-		application.setCompany(request.getCompany());
-		application.setRole(request.getRole());
-		application.setStatus(request.getStatus());
-		
-		JobApplication updateApplication = repository.save(application);
-		
-		return new JobApplicationResponse(
-				updateApplication.getId(),
-				updateApplication.getCompany(),
-				updateApplication.getRole(),
-				updateApplication.getStatus(),
-				updateApplication.getCreatedAt()
-				);
+		return applicationService.updateApplicationUsingDTO(id, request);
 	}
 	@GetMapping("/applications/dto/{id}")
 	public JobApplicationResponse getApplicationUsingDTO(
 			@PathVariable Long id) {
-		
-		JobApplication application = repository.findById(id)
-				.orElseThrow(() -> new ResponseStatusException(
-						HttpStatus.NOT_FOUND, "Application not found"));
-		
-		return new JobApplicationResponse(
-				application.getId(),
-				application.getCompany(),
-				application.getRole(),
-				application.getStatus(),
-				application.getCreatedAt());
+		return applicationService.getApplicationByIdUsingDTO(id);
 	}
 	@GetMapping("/applications/dto")
 	public List<JobApplicationResponse> getAllApplicationsUsingDTO() {
 
-	    List<JobApplication> applications = repository.findAll();
-
-	    List<JobApplicationResponse> responses = new ArrayList<>();
-
-	    for (JobApplication application : applications) {
-
-	        JobApplicationResponse response = new JobApplicationResponse(
-	                application.getId(),
-	                application.getCompany(),
-	                application.getRole(),
-	                application.getStatus(),
-	                application.getCreatedAt()
-	        );
-
-	        responses.add(response);
-	    }
-
-	    return responses;
+	    return applicationService.getAllApplicationsResponse();
 	}
 	
 	@DeleteMapping("/applications/dto/{id}")
-	public ResponseEntity<String> deleteApplicationUsingDTO(
+	public String deleteApplicationUsingDTO(
 			@PathVariable Long id){
-		JobApplication application = repository.findById(id)
-				.orElseThrow(() -> new ResponseStatusException(
-						HttpStatus.NOT_FOUND, "Application not found"));
-		repository.delete(application);
+		applicationService.deleteApplicationsUsingDTO(id);
 		
-		return ResponseEntity.ok(
-				"Job application deleted successfully. ID: " + id);
+		return "Job Application Deleted Successfully";
 	}
 	
 	@GetMapping("/applications/dto/search")
-	public Page<JobApplicationResponse> searchApplicationsUsingDTO(
-	        @RequestParam String status,
-	        @RequestParam(defaultValue = "0") int page,
-	        @RequestParam(defaultValue = "5") int size) {
+	public List<JobApplicationResponse> searchApplicationsUsingDTO(
+	        @RequestParam String status) {
 
-	    Pageable pageable = PageRequest.of(page, size);
-
-	    Page<JobApplication> applications =
-	            repository.findByStatusIgnoreCase(status, pageable);
-
-	    return applications.map(application ->
-	            new JobApplicationResponse(
-	                    application.getId(),
-	                    application.getCompany(),
-	                    application.getRole(),
-	                    application.getStatus(),
-	                    application.getCreatedAt()
-	            )
-	    );
+	    return applicationService.searchApplicationsUsingDTO(status);
 	}
 	
 	@GetMapping("/applications/dto/page/sorted")
@@ -252,20 +170,7 @@ public class ApplicationController {
 			@RequestParam(defaultValue = "0") int page,
 			 @RequestParam(defaultValue = "5") int size) {
 		
-		Pageable pageable = PageRequest.of(page, size);
-		
-		Page<JobApplication> applications = 
-				repository.findAllSortedByCreatedAt(pageable);
-		
-		return applications.map(application ->
-		new JobApplicationResponse(
-				application.getId(),
-				application.getCompany(),
-				application.getRole(),
-				application.getStatus(),
-				application.getCreatedAt()
-				)
-		);
+		return applicationService.getSortedApplicationsUsingDTO(page, size);
 	}
 	
 	@GetMapping("/service-test")

@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.jobtracker.job_tracker.JobApplication;
 import com.jobtracker.job_tracker.JobApplicationRepository;
+import com.jobtracker.job_tracker.dto.JobApplicationRequest;
 import com.jobtracker.job_tracker.dto.JobApplicationResponse;
 
 @Service
@@ -141,5 +142,113 @@ public class ApplicationService {
 			response.add(dto);
 		}
 		return response;
+	}
+	
+	public JobApplicationResponse addApplicationUsingDTO(JobApplicationRequest request)
+	{
+		JobApplication application = new JobApplication();
+		
+		application.setCompany(request.getCompany());
+		application.setRole(request.getRole());
+		application.setStatus(request.getStatus());
+		
+		JobApplication savedApplication = repository.save(application);
+		
+		return new JobApplicationResponse(
+				savedApplication.getId(),
+				savedApplication.getCompany(),
+				savedApplication.getRole(),
+				savedApplication.getStatus(),
+				savedApplication.getCreatedAt()
+				);
+	}
+	
+	public JobApplicationResponse updateApplicationUsingDTO(
+			Long id, JobApplicationRequest request)
+	{
+		JobApplication application = repository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND, "Applicaton not found"));
+		
+		application.setCompany(request.getCompany());
+		application.setRole(request.getRole());
+		application.setStatus(null);
+		
+		JobApplication updateApplication = repository.save(application);
+		
+		return new JobApplicationResponse(
+				updateApplication.getId(),
+				updateApplication.getCompany(),
+				updateApplication.getRole(),
+				updateApplication.getStatus(),
+				updateApplication.getCreatedAt()
+				);
+	}
+	
+	public JobApplicationResponse getApplicationByIdUsingDTO(Long id)
+	{
+		JobApplication application = repository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND, "Application not found"));
+		
+		return new JobApplicationResponse(
+				application.getId(),
+				application.getCompany(),
+				application.getRole(),
+				application.getStatus(),
+				application.getCreatedAt()
+				);
+	}
+	
+	public void deleteApplicationsUsingDTO(Long id)
+	{
+		JobApplication application = repository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND, "Application not found"));
+		
+		repository.delete(application);
+	}
+	
+	public List<JobApplicationResponse> searchApplicationsUsingDTO(String status) {
+
+	    List<JobApplication> applications =
+	            repository.findByStatusIgnoreCase(status);
+
+	    List<JobApplicationResponse> response = new ArrayList<>();
+
+	    for (JobApplication application : applications) {
+
+	        JobApplicationResponse dto = new JobApplicationResponse(
+	                application.getId(),
+	                application.getCompany(),
+	                application.getRole(),
+	                application.getStatus(),
+	                application.getCreatedAt()
+	        );
+
+	        response.add(dto);
+	    }
+
+	    return response;
+	}
+	
+	public Page<JobApplicationResponse> getSortedApplicationsUsingDTO(int page, int size)
+	{
+		Pageable pageable = PageRequest.of(page, size);
+		
+		Page<JobApplication> applications = repository.findAllSortedByCreatedAt(pageable);
+		
+		return applications.map(application -> new JobApplicationResponse(
+				application.getId(),
+				application.getCompany(),
+				application.getRole(),
+				application.getStatus(),
+				application.getCreatedAt()
+				));
+	}
+	
+	public List<JobApplication> getApplicationsSortedByDate()
+	{
+		return repository.findAllByOrderByCreatedAtDesc();
 	}
 }
